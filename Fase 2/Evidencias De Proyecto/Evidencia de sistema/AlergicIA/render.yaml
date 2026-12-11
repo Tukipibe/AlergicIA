@@ -1,4 +1,4 @@
-# Despliegue en Render (https://render.com): New > Blueprint, apuntando a este repositorio.
+# Despliegue en Render (https://render.com)
 services:
   - type: web
     name: alergicia-api
@@ -9,7 +9,7 @@ services:
     healthCheckPath: /health
     envVars:
       - key: GEMINI_API_KEY
-        sync: false   # la pegas en el panel de Render, nunca en el repositorio
+        sync: false   
       - key: GEMINI_MODEL
         value: gemini-3.5-flash-lite
       - key: TRUST_PROXY

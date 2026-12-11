@@ -7,7 +7,6 @@ export interface Revision { alimento: string; fecha: number; peligro: boolean; d
 export interface Usuario {
   id: string;
   nombre: string;
-  email: string;
   clave: string; // hash SHA-256, nunca la contraseña en claro
   alergias: Alergia[];
   historial: Revision[]; // la más reciente primero
@@ -20,17 +19,15 @@ const K_SESION = 'alergicia.sesion';
 export const normalizar = (s: string) =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
-async function hashClave(email: string, clave: string): Promise<string> {
+async function hashClave(nombre: string, clave: string): Promise<string> {
   const subtle = globalThis.crypto?.subtle;
   if (!subtle) throw new Error('Este navegador no permite crear cuentas aquí (se necesita localhost o https).');
-  const buf = await subtle.digest('SHA-256', new TextEncoder().encode(`${email}:${clave}`));
+  const buf = await subtle.digest('SHA-256', new TextEncoder().encode(`${normalizar(nombre)}:${clave}`));
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 /**
  * Cuentas y perfiles guardados en el navegador (localStorage).
- * Es un almacenamiento provisional
- * basta con reemplazar los métodos de este servicio.
  */
 @Injectable({ providedIn: 'root' })
 export class SesionService {
@@ -40,32 +37,48 @@ export class SesionService {
   get alergias(): Alergia[] { return this._usuario()?.alergias ?? []; }
   get historial(): Revision[] { return this._usuario()?.historial ?? []; }
 
-  async registrar(nombre: string, email: string, clave: string): Promise<void> {
+  async registrar(nombre: string, clave: string): Promise<void> {
     nombre = nombre.trim();
-    email = email.trim().toLowerCase();
     if (!nombre) throw new Error('Escribe tu nombre.');
-    if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('El correo no es válido.');
-    if (clave.length < 6) throw new Error('La contraseña debe tener al menos 6 caracteres.');
+    if (!/^\d{4}$/.test(clave)) throw new Error('La contraseña debe tener exactamente 4 números.');
 
     const usuarios = this.leerUsuarios();
-    if (usuarios.some((u) => u.email === email)) throw new Error('Ya existe una cuenta con ese correo.');
+    if (usuarios.some((u) => normalizar(u.nombre) === normalizar(nombre))) throw new Error('Ya existe una cuenta con ese nombre.');
 
     const usuario: Usuario = {
-      id: crypto.randomUUID(), nombre, email,
-      clave: await hashClave(email, clave), alergias: [], historial: [],
+      id: crypto.randomUUID(), nombre,
+      clave: await hashClave(nombre, clave), alergias: [], historial: [],
     };
     this.guardarUsuarios([...usuarios, usuario]);
     this.iniciar(usuario);
   }
 
-  async entrar(email: string, clave: string): Promise<void> {
-    email = email.trim().toLowerCase();
-    const usuario = this.leerUsuarios().find((u) => u.email === email);
-    if (!usuario || usuario.clave !== (await hashClave(email, clave))) {
-      throw new Error('Correo o contraseña incorrectos.');
+  async entrar(nombre: string, clave: string): Promise<void> {
+    const usuario = this.leerUsuarios().find((u) => normalizar(u.nombre) === normalizar(nombre));
+    if (!usuario || usuario.clave !== (await hashClave(nombre, clave))) {
+      throw new Error('Nombre o contraseña incorrectos.');
     }
     this.iniciar(usuario);
   }
+
+  /** Cambia el nombre y/o la contraseña. Pide la contraseña actual para confirmar. */
+  async editarCuenta(nombre: string, claveActual: string, claveNueva: string): Promise<void> {
+    const actual = this._usuario();
+    if (!actual) throw new Error('No hay una sesión iniciada.');
+    nombre = nombre.trim();
+    if (!nombre) throw new Error('Escribe tu nombre.');
+    if (actual.clave !== (await hashClave(actual.nombre, claveActual))) throw new Error('La contraseña actual no es correcta.');
+    if (claveNueva && !/^\d{4}$/.test(claveNueva)) throw new Error('La contraseña nueva debe tener exactamente 4 números.');
+
+    const usuarios = this.leerUsuarios();
+    if (usuarios.some((u) => u.id !== actual.id && normalizar(u.nombre) === normalizar(nombre))) throw new Error('Ya existe una cuenta con ese nombre.');
+
+    // El hash incluye el nombre, así que se recalcula aunque la contraseña no cambie.
+    const nuevo: Usuario = { ...actual, nombre, clave: await hashClave(nombre, claveNueva || claveActual) };
+    this.guardarUsuarios(usuarios.map((u) => (u.id === nuevo.id ? nuevo : u)));
+    this._usuario.set(nuevo);
+  }
+
 
   salir(): void {
     localStorage.removeItem(K_SESION);

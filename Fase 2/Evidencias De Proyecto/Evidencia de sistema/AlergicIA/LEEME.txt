@@ -32,8 +32,3 @@ DESARROLLO EN EL PC
   Terminal 1: npm run api     (necesita un archivo .env copiado de .env.example)
   Terminal 2: npm start       (http://localhost:8100, el proxy envia /api al puerto 3000)
 
-IMPORTANTE
-  - Nunca subas el archivo .env ni pegues la clave en el codigo de la app.
-  - Los datos locales se borran si se desinstala la app o se limpia su almacenamiento.
-  - Las contrasenas locales son provisionales; no sirven para sincronizar entre dispositivos.
-  - La informacion de alergenos es orientativa, no una certificacion de seguridad.

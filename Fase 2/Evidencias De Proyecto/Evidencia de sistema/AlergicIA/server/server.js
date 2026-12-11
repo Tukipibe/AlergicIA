@@ -144,9 +144,9 @@ class HttpError extends Error {
 function leerCuerpo(req) {
   return new Promise((resolve, reject) => {
     let datos = '';
-    req.on('data', (chunk) => {
-      datos += chunk;
-      if (datos.length > 30_000) { reject(new HttpError(413, 'Solicitud demasiado grande (máximo 30 KB).')); req.destroy(); }
+    req.on('data', (c) => {
+      datos += c;
+      if (datos.length > 20000) { reject(new HttpError(413, 'Solicitud demasiado grande.')); req.destroy(); }
     });
     req.on('end', () => { try { resolve(JSON.parse(datos || '{}')); } catch { reject(new HttpError(400, 'JSON inválido.')); } });
     req.on('error', reject);

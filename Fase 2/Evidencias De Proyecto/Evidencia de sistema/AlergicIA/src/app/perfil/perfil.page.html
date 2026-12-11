@@ -3,20 +3,33 @@
     <ion-icon name="person-circle-outline"></ion-icon>
     <div>
       <strong>{{ sesion.usuario()?.nombre }}</strong>
-      <span>{{ sesion.usuario()?.email }}</span>
     </div>
   </div>
 
   <ul class="datos">
-    <li><span>Edad</span><strong>—</strong></li>
     <li><span>Alergias registradas</span><strong>{{ sesion.alergias.length }}</strong></li>
     <li><span>Alimentos revisados</span><strong>{{ sesion.historial.length }}</strong></li>
   </ul>
 
-  <ion-button expand="block" fill="outline">
-    <ion-icon slot="start" name="create-outline"></ion-icon>
-    Editar perfil
-  </ion-button>
+  @if (exito) { <p class="exito">{{ exito }}</p> }
+
+  @if (editando) {
+    <section class="edicion">
+      <ion-input label="Nombre" labelPlacement="floating" fill="outline" autocomplete="username" [(ngModel)]="nombre"></ion-input>
+      <ion-input label="Contraseña actual (4 números)" labelPlacement="floating" fill="outline" type="password" inputmode="numeric" maxlength="4" autocomplete="off" [(ngModel)]="claveActual" (ionInput)="soloNumeros($event, 'claveActual')"></ion-input>
+      <ion-input label="Contraseña nueva (opcional)" labelPlacement="floating" fill="outline" type="password" inputmode="numeric" maxlength="4" autocomplete="off" [(ngModel)]="claveNueva" (ionInput)="soloNumeros($event, 'claveNueva')" (keyup.enter)="guardar()"></ion-input>
+
+      @if (error) { <p class="error">{{ error }}</p> }
+
+      <ion-button expand="block" [disabled]="cargando" (click)="guardar()">Guardar cambios</ion-button>
+      <ion-button expand="block" fill="clear" (click)="cancelar()">Cancelar</ion-button>
+    </section>
+  } @else {
+    <ion-button expand="block" fill="outline" (click)="abrirEdicion()">
+      <ion-icon slot="start" name="create-outline"></ion-icon>
+      Editar perfil
+    </ion-button>
+  }
 
   <ion-button expand="block" fill="clear" color="danger" routerLink="/login" (click)="sesion.salir()">
     <ion-icon slot="start" name="log-out-outline"></ion-icon>

@@ -29,6 +29,7 @@
     "@angular/build": "~20.3.0",
     "@angular/cli": "20.3.38",
     "@angular/compiler-cli": "~20.3.0",
+    "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^8.6.2",
     "typescript": "~5.8.0"
   }

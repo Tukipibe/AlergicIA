@@ -17,7 +17,6 @@ export class LoginPage {
 
   modoRegistro = false;
   nombre = '';
-  email = '';
   clave = '';
   error = '';
   cargando = false;
@@ -27,12 +26,20 @@ export class LoginPage {
     this.error = '';
   }
 
+  /** Deja solo dígitos (máximo 4) en el campo de la contraseña. */
+  soloNumeros(ev: Event) {
+    const input = ev.target as HTMLIonInputElement;
+    const limpio = String(input.value ?? '').replace(/\D/g, '').slice(0, 4);
+    this.clave = limpio;
+    input.value = limpio;
+  }
+
   async enviar() {
     this.error = '';
     this.cargando = true;
     try {
-      if (this.modoRegistro) await this.sesion.registrar(this.nombre, this.email, this.clave);
-      else await this.sesion.entrar(this.email, this.clave);
+      if (this.modoRegistro) await this.sesion.registrar(this.nombre, this.clave);
+      else await this.sesion.entrar(this.nombre, this.clave);
       this.clave = '';
       await this.router.navigateByUrl('/home');
     } catch (e) {

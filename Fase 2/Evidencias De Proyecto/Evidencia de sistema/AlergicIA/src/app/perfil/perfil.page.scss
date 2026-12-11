@@ -21,3 +21,9 @@
 }
 
 ion-button { --border-radius: 10px; margin: 0 0 10px; text-transform: none; font-weight: 600; }
+
+.edicion { display: flex; flex-direction: column; gap: 14px; margin-bottom: 10px; }
+.edicion ion-input { --border-radius: 10px; }
+.edicion ion-button { margin: 0; }
+.error { margin: 0; color: var(--st-alerta); font-size: 14px; }
+.exito { margin: 0 0 14px; color: var(--st-primario-claro); font-size: 14px; }
